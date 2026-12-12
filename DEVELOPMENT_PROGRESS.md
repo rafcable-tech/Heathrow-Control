@@ -32,3 +32,8 @@ This is the handover file. Read the latest entry first. Use Node 22.12+ or 24, r
 
 - Added 20 Vitest tests for time, routing, assistance, resolution, custody, officer validation, progression, saves and stress conditions. All pass with npm test. Fixed an ETA discrepancy for zero-length path segments and supplied the correct area name in the patrol test.
 - Confirmed the initial live HUD in Chromium at 1440 × 900. Browser actions, refresh, JSON transfer, tutorial, responsive layouts, final build and documentation are next.
+
+## 2026-12-12 · Browser verification
+
+- Playwright passed 3 Chromium scenarios. They cover creating and editing a career, movement, patrols, routine resolution, requesting support for a developing incident, an arrest, manual save and reload, debrief, funding, expansion, another shift, sandbox generation, floor selection, layers, logs, speech fallback, settings and JSON slot operations.
+- The career scenario ends via manual handover. Next verify a timed shift, order controls on smaller displays, the full tutorial, right-click reassignment, and loading a moving unit. Inspect live selection layout and persistence around shift boundaries. Final build and instructions remain outstanding.

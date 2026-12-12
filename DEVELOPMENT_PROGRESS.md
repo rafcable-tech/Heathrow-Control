@@ -50,3 +50,10 @@ This is the handover file. Read the latest entry first. Use Node 22.12+ or 24, r
 - Added live sandbox resource allocation and removal through the pause screen. Committed teams must finish their work before removal.
 - Strengthened JSON validation for duplicate identifiers, inconsistent tasks, invalid clocks and broken route state. Corrected the active service label during external mobilisation and reserved local support callsigns.
 - 25 Vitest checks pass. Next run the combined suite against the production bundle, check accessible layouts, and document deployment and remaining trade-offs.
+
+## 2026-12-12 · Production verification and documentation
+
+- Playwright now builds and serves the production dist bundle. The integrated production run passed all 6 Chromium tests, including the tablet viewport and blocked external networking. Vitest passed 26 tests. The build passes strict TypeScript including unused declarations.
+- The first production test uncovered an interaction between autonomous patrol finds and the guided first three reports. The standard introduction now reserves those report numbers. The new regression test verifies the order even during rapid patrol cycles. Normal discoveries resume after the third report.
+- Formatted the project, included third-party notices and added README.md with controls, architecture, setup, save recovery, test and GitHub/Netlify instructions. No external application services or tile providers are required.
+- Remaining release checks are the clean-checkout install and final GitHub revision verification. The cloud preview serves dist on port 3000. No Netlify site has been published.

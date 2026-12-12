@@ -1,9 +1,9 @@
 import {memo,useRef,useState,useLayoutEffect,type PointerEvent,type MouseEvent} from 'react'
-import {type LucideIcon,CarFront,Footprints,ShieldCheck,Dog,Truck,BusFront,ChevronsUp,Ambulance,Flame,Shield,BookOpenCheck,HardHat,Car,TriangleAlert,Check,Plane,MapPin,Plus,Minus,Maximize,Layers,Search,Navigation,LocateFixed,House} from 'lucide-react'
-import {type Point,point,places,terminals,scenes,hall,roads,gates,floorName,outside,projects,zones} from './geography'
+import {type LucideIcon,CarFront,Footprints,ShieldCheck,Dog,Truck,BusFront,ChevronsUp,Ambulance,Flame,Shield,BookOpenCheck,HardHat,Car,Check,Plane,Plus,Minus,Maximize,Layers,Search,House} from 'lucide-react'
+import {type Point,point,places,terminals,hall,roads,gates,floorName,outside,zones} from './geography'
 import {type Unit,type Game,type Incident,types,ref,isPolice} from './model'
 import {type Pref} from './save'
-import {prefs,notify} from './store'
+import {prefs} from './store'
 import {Toggle} from './ui'
 export const icons:LucideIcon[]=[CarFront,Footprints,ShieldCheck,Dog,Car,Truck,ChevronsUp,Ambulance,Flame,Shield,BookOpenCheck,HardHat,BusFront]
 export const colours=['#38beff','#73d7ff','#968aff','#69d8f7','#40abff','#78b3ff','#b0a0ff','#45e0b0','#ff795c','#f2bb5e','#d8aaff','#ffc585','#8cb2fc']

@@ -44,3 +44,9 @@ This is the handover file. Read the latest entry first. Use Node 22.12+ or 24, r
 - Fixed the tutorial navigation check, duplicate sandbox roster generation, shift availability after loading, radio event association with past shifts, time remaining during floor transfers, and a Quick Deploy bug where new specialists could be allocated as unqualified partners. Added event log entries for resolution, assistance and processing.
 - All 23 logic tests pass. Fixed an invalid font subset import and installed the simulated test clock before app initialisation. The new browser scenarios passed independently. A full integrated rerun remains due after final changes.
 - Next strengthen imported save validation, check crowded interfaces, finish documentation, production build and clean deployment checks.
+
+## 2026-12-12 · Data integrity and sandbox management
+
+- Added live sandbox resource allocation and removal through the pause screen. Committed teams must finish their work before removal.
+- Strengthened JSON validation for duplicate identifiers, inconsistent tasks, invalid clocks and broken route state. Corrected the active service label during external mobilisation and reserved local support callsigns.
+- 25 Vitest checks pass. Next run the combined suite against the production bundle, check accessible layouts, and document deployment and remaining trade-offs.

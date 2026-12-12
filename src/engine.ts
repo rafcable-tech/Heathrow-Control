@@ -1,10 +1,29 @@
 import {type Game,type Unit,type Kind,type Incident,type Report,types,isPolice,services,now,free,locked,pointCopy,ref,rand,dateText} from './model'
 import {type Point,projects,where,distance,route,zones,point} from './geography'
-import {invalid,levels,award,shifts} from './career'
+import {invalid,levels,award,shifts,addOfficer,team,minimum} from './career'
 import {airport,assigned,demand,interval,log,missing,report} from './incidents'
 
 function make(g:Game,type:Kind,name:string,pos:Point,external=false):Unit{
 return {id:++g.serial,type,name,crew:[],zone:'',pos:pointCopy(pos),task:0,patrol:[],index:0,crossing:false,path:[],wait:0,total:0,history:[],status:'Available',busy:0,external}
+}
+export function sandboxAdd(g:Game,k:Kind){
+if(g.mode!=='Sandbox'||g.phase!=='Live'||!isPolice(k))return
+const index=types.indexOf(k),t=team(g,index)
+for(let n=0;n<minimum(k);n++){
+addOfficer(g,n?1:index)
+t.crew.push(g.officers.length)
+}
+g.capacity[index]++;g.roster.push(t)
+const u=Object.assign(make(g,k,t.name,projects['Control base']),structuredClone(t))
+g.units.push(u)
+log(g,'Control',t.name+' added to roster.','Order',undefined,u.id)
+}
+export function sandboxRemove(g:Game,u:Unit){
+if(g.mode!=='Sandbox'||g.phase!=='Live'||!free(u)||u.external||!isPolice(u.type)||g.roster.length<=1||!g.units.includes(u))return
+g.capacity[types.indexOf(u.type)]--
+g.roster=g.roster.filter(t=>t.name!==u.name)
+g.units=g.units.filter(t=>t!==u)
+log(g,'Control',u.name+' off duty.','Order')
 }
 export function begin(g:Game){
 const error=invalid(g)

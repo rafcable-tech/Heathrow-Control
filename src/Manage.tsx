@@ -1,8 +1,8 @@
 import {useState} from 'react'
-import {ArrowLeft,ChevronRight,Play,Plus,Trash2,Users,Calendar,CloudSun,Radio,Trophy,Wallet,Settings,Save,Shuffle} from 'lucide-react'
+import {ArrowLeft,ChevronRight,Play,Plus,Trash2,Trophy,Save,Shuffle} from 'lucide-react'
 import {type Game,type Report,type Team,clock,dateText,money,police,roles,types,categories,span} from './model'
-import {state,change,leave,persist,notify,refresh,modal} from './store'
-import {award,buy,costs,levels,recruitCost,autoRoster,invalid,setup,team,shifts,unlock,minimum} from './career'
+import {change,leave,persist,notify,refresh} from './store'
+import {buy,costs,levels,recruitCost,autoRoster,invalid,setup,team,shifts,unlock,minimum} from './career'
 import {zones} from './geography'
 import {Tabs,Panel,Select,Toggle,Difficulty} from './ui'
 import {begin,debrief,extend,finish,nextShift} from './engine'
@@ -57,7 +57,7 @@ return <div className="management"><div className="desk"><header><button classNa
 function Deployment({g}:{g:Game}){
 const [type,choose]=useState('Response')
 const names=Object.keys(g.presets),i=types.findIndex(x=>x===type)
-return <><div className="between"><h3>Police roster</h3><div className="row"><button onClick={()=>{autoRoster(g);change()}}>Auto roster</button><button onClick={()=>{const name=prompt('Name this roster')?.trim();if(name&&(!Object.hasOwn(g.presets,name)||confirm('Replace preset?'))){g.presets={...g.presets,[name]:structuredClone(g.roster)};change('Preset saved.')}}}>Save preset</button>{names.map(n=><button key={n} onClick={()=>{g.roster=structuredClone(g.presets[n]);change()}}>Load {n}</button>)}</div></div>
+return <><div className="between"><h3>Police roster</h3><div className="row"><button onClick={()=>{autoRoster(g);change()}}>Auto roster</button><button onClick={()=>{const name=prompt('Name this roster')?.trim();if(name&&(!Object.hasOwn(g.presets,name)||confirm('Replace preset?'))){g.presets={...g.presets,[name]:structuredClone(g.roster)};change('Preset saved.')}}}>Save preset</button>{names.map(n=><button key={n} onClick={()=>{const roster=structuredClone(g.presets[n]);const e=invalid({...g,roster});if(e)return notify(e);g.roster=roster;change()}}>Load {n}</button>)}</div></div>
 {g.roster.map((t,j)=><article key={j}><div className="row"><label className="field">Callsign<input maxLength={18} value={t.name} onChange={e=>{t.name=e.target.value;change()}}/></label><Select label="Type" value={t.type} items={police} set={s=>{t.type=s as Team['type'];change()}}/><Select label="Initial patrol" value={t.zone||'Stand by'} items={['Stand by',...Object.keys(zones),...Object.keys(g.routes)]} set={s=>{t.zone=s==='Stand by'?'':s;change()}}/><button title="Remove unit" onClick={()=>{g.roster.splice(j,1);change()}}><Trash2/></button></div>
 <p>{roles[types.indexOf(t.type)]} · Minimum crew {minimum(t.type)}</p>
 <div className="row">{Array.from({length:Math.min(4,t.crew.length+1)},(_,n)=><select key={n} aria-label={t.name+' seat '+(n+1)} value={t.crew[n]||0} onChange={e=>{if(+e.target.value)t.crew[n]=+e.target.value;else t.crew.splice(n,1);change()}}><option value={0}>{t.crew[n]?'Remove':'Add officer'}</option>{g.officers.map(o=><option key={o.id} value={o.id} disabled={t.crew[n]!==o.id&&g.roster.some(x=>x.crew.includes(o.id))}>{o.name} · {o.quals.filter(q=>q!=='First aid').at(-1)}</option>)}</select>)}</div></article>)}
@@ -74,7 +74,7 @@ const [query,set]=useState('')
 return <><input type="search" placeholder="Search name, rank, qualification, callsign or service record" value={query} onChange={e=>set(e.target.value)}/>
 {g.officers.map(o=>{const name=g.roster.find(t=>t.crew.includes(o.id))?.name||'Unassigned'
 if(!JSON.stringify([o,name]).toLowerCase().includes(query.toLowerCase()))return null
-return <details key={o.id}><summary>{o.name} · {o.rank} · {name}</summary><p>#{o.id} · {o.quals.join(' · ')} · {o.kit}</p><p>Crew · {g.roster.find(t=>t.crew.includes(o.id))?.crew.map(id=>g.officers[id-1].name).join(', ')||'Unassigned'}</p><Summary items={[[ 'Attended',o.attended],['Resolved',o.success],['Arrests',o.arrests],['Commendations',o.commendations]]}/>{o.record.slice().reverse().map((r,j)=><p key={j}>{r}</p>)}</details>})}</>
+return <details key={o.id}><summary>{o.name} · {o.rank} · {name}</summary><p>#{o.id} · {o.quals.join(' · ')} · {o.kit}</p><p>Crew · {g.roster.find(t=>t.crew.includes(o.id))?.crew.map(id=>g.officers[id-1]?.name||'Unassigned').join(', ')||'Unassigned'}</p><Summary items={[[ 'Attended',o.attended],['Resolved',o.success],['Arrests',o.arrests],['Commendations',o.commendations]]}/>{o.record.slice().reverse().map((r,j)=><p key={j}>{r}</p>)}</details>})}</>
 }
 function Awards({g}:{g:Game}){return <><h3>Achievements</h3><div className="row">{g.awards.length?g.awards.map(a=><b key={a}><Trophy/> {a}</b>):'Complete a shift to earn your first award.'}</div></>}
 export function History({g}:{g:Game}){return <><Summary items={[[ 'Shifts',g.history.length],['Resolved',g.history.reduce((a,r)=>a+r.resolved,0)],['Experience',g.xp],['Officers',g.officers.length]]}/><Awards g={g}/><h3>Previous shifts</h3>{g.history.length===0&&<p>Results will appear after handover.</p>}{g.history.slice().reverse().map((r,j)=><details key={j}><summary>{dateText(r.date)} · {r.shift} · {r.score}%</summary><Results r={r}/></details>)}</>}

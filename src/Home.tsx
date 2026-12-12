@@ -1,10 +1,10 @@
 import {useEffect,useState} from 'react'
-import {Play,BriefcaseBusiness,Boxes,FolderOpen,GraduationCap,ChartNoAxesCombined,Settings2,Info,ChevronRight,MapPin,Radio,Volume2,VolumeX,Upload,Trash2,Copy,Download,Pencil,Plane,Signal} from 'lucide-react'
+import {Play,BriefcaseBusiness,Boxes,FolderOpen,GraduationCap,ChartNoAxesCombined,Settings2,Info,ChevronRight,MapPin,Volume2,VolumeX,Upload,Trash2,Copy,Download,Pencil,Signal} from 'lucide-react'
 import {type Game,clock,dateText,now} from './model'
 import {useGame,enter,start,navigate,notify,prefs,modal,persist} from './store'
 import {copy,save,slots,download,remove,restore} from './save'
 import {Panel} from './ui'
-import {begin,finish} from './engine'
+import {begin} from './engine'
 import {create} from './career'
 import {History} from './Manage'
 export function useSlots(){

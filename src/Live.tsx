@@ -1,18 +1,19 @@
 import {useState,useEffect,useRef} from 'react'
-import {Menu,Radio,Plane,Settings,Play,Pause,LocateFixed,X,MapPin,MoveUpRight,Route,UserRound,Shield,ArrowRight,Send,Plus,Ambulance,ChevronUp,ChevronDown,Save,LogOut,Undo2,AlertTriangle,Activity,Clock,Users,Square,ArrowLeft,House} from 'lucide-react'
+import {Menu,Radio,Plane,Settings,Play,Pause,LocateFixed,X,MapPin,Route,Shield,ArrowRight,Send,Plus,ChevronUp,ChevronDown,Save,LogOut,Undo2,AlertTriangle,Activity,House} from 'lucide-react'
 import {type Game,type Unit,type Incident,type Kind,clock,now,ref,free,locked,isPolice,services,police,span,dateText} from './model'
 import {type Point,projects,zones,where,floorName,valid,distance} from './geography'
-import {move,patrol,dispatch,request,eta} from './engine'
+import {move,patrol,dispatch,request,eta,sandboxAdd,sandboxRemove} from './engine'
 import {report,assigned,missing,status,demand} from './incidents'
 import {AirportMap,overview,Badge} from './Map'
 import {Roster,List,Fold,Messages,RadioLog,Generate} from './Feeds'
 import {Panel,Select,Toggle} from './ui'
-import {change,refresh,notify,persist,prefs,state,leave,modal} from './store'
+import {change,notify,persist,state,leave,modal} from './store'
 import {type Pref,save,copy} from './save'
 import './live.css'
 export function Live({g,p}:{g:Game,p:Pref}){
 const [cam,set]=useState(overview),[ids,sel]=useState<number[]>([]),[task,inspect]=useState(0),[roster,R]=useState(false),[list,I]=useState(true),[ops,O]=useState(false),[radio,L]=useState(true)
 const [order,mode]=useState(''),[draft,draw]=useState<Point[]>([]),[multi,M]=useState(false),[zone,Z]=useState(Object.keys(zones)[0])
+const [resource,resourceType]=useState<Kind>('Response')
 const speed=useRef(g.speed||g.config.speed)
 const selected=ids.map(id=>g.units.find(u=>u.id===id)!).filter(Boolean),unit=selected[0],incident=g.incidents[task-1],m=state().modal
 const active=g.incidents.filter(i=>!i.done).sort((a,b)=>a.grade-b.grade||a.opened-b.opened)
@@ -112,6 +113,9 @@ return <div className="live">
 {m==='Pause'&&<Panel title="Shift paused" close={()=>modal()}>
 <p>{g.name} · {clock(now(g))} · {span(g.elapsed)} elapsed</p>
 <div className="grid"><button className="primary" onClick={()=>modal()}><Play/> Return to map</button><button onClick={()=>modal('Settings')}><Settings/> Settings</button><button onClick={()=>persist('Game saved.')}><Save/> Save game</button><button onClick={async()=>{const name=prompt('New slot name',g.name+' copy')?.trim();if(name){await save(copy(g,name));notify('Copy saved.')}}}>Save a copy</button><button onClick={()=>modal('Load Game')}>Manage saves</button><button onClick={complete}>End shift</button><button onClick={leave}><LogOut/> Save and exit</button></div>
+ {g.mode==='Sandbox'&&<details><summary>Sandbox resources</summary><div className="row"><Select label="Police resource" value={resource} items={police} set={s=>resourceType(s as Kind)}/><button onClick={()=>{sandboxAdd(g,resource);change(resource+' added.')}}>Add unit</button></div>
+<p>Only uncommitted teams can be removed. Keep at least one team on duty.</p>
+{local.map(u=><div className="between" key={u.id}><span>{u.name} · {u.type}</span><button disabled={local.length<=1||!free(u)} onClick={()=>{if(confirm('Take '+u.name+' off duty?')){sandboxRemove(g,u);clear();change('Unit removed.')}}}>Remove</button></div>)}</details>}
 <Toggle label="Allow attending units to transport automatically" on={g.transportAuto} set={v=>{g.transportAuto=v;if(v)for(const i of active)i.needs=i.needs.filter(n=>n!=='Transport');change()}}/>
 <p>Right-click to move or dispatch. Use Settings → Controls for keyboard commands. All locations and procedures are fictional.</p>
 </Panel>}
@@ -130,7 +134,7 @@ return <>
 <progress max={i.duration} value={i.progress}/>
 {i.category==='Major'&&<><h3>Major incident objectives</h3><p>{needs.includes('Police')?'○':'✓'} Coordinate police teams · {needs.includes('Ambulance')?'○':'✓'} Patient support · {needs.some(k=>k==='Fire'||k==='Operations')?'○':'✓'} Agency assistance · {i.progress>=i.duration?'✓':'○'} Recovery</p></>}
 <div className="row"><small>{needs.length?'Required on scene':'All requirements met'}</small>{needs.map((k,n)=><span className="warning" key={n}>{k}</span>)}</div>
-<div className="row assigned">{units.map(u=><button key={u.id} onClick={()=>assign(u)}><Badge u={u}/>{u.name} · {u.path.length?span(eta(g,u)):u.status}</button>)}</div>
+<div className="row assigned">{units.map(u=><button key={u.id} onClick={()=>assign(u)}><Badge u={u}/>{u.name} · {u.path.length?(u.external&&u.wait&&!u.crossing?'Mobilising · ':'ETA ')+span(eta(g,u)):u.status}</button>)}</div>
 <div className="row">
 {selected.length&&selected.some(u=>!locked(u)&&u.task!==i.id)?<button className="primary" onClick={()=>send(i,selected.filter(u=>!locked(u)&&u.task!==i.id))}><Send/>Dispatch {selected.length>1?'selected':selected[0].name}</button>:need.includes('Police')&&quick?<button className="primary" onClick={()=>send(i,[quick])}><Send/>Dispatch {quick.name}</button>:null}
 {[...new Set(need)].filter(k=>k!=='Police'||!quick).map(k=><button key={k} onClick={()=>ask(k==='Police'?'Mutual aid':k as Kind)}>Request {k==='Police'?'Mutual aid':k}</button>)}

@@ -53,6 +53,7 @@ const assigned=new Set<number>(),names=new Set<string>()
 for(const t of g.roster){
 const i=types.indexOf(t.type),name=t.name.trim().toLowerCase()
 if(!isPolice(t.type)||g.roster.filter(u=>u.type===t.type).length>g.capacity[i])return 'Insufficient '+t.type+' capacity.'
+if(g.config.services.some(k=>name===k.toLowerCase()+' 1'))return 'Callsign reserved for a supporting unit.'
 if(!name||names.has(name))return 'Each callsign must be unique and non-empty.'
 names.add(name)
 if(t.zone&&!Object.hasOwn(zones,t.zone)&&!Object.hasOwn(g.routes,t.zone))return 'Choose a valid patrol area.'

@@ -10,7 +10,7 @@ import {Briefing,Debrief} from './Manage'
 import {Live} from './Live'
 window.addEventListener('keydown',e=>{
 if(e.key!=='Escape')return
-const {screen,modal:m,g}=state()
+const {screen,modal:m}=state()
 if(screen!=='Session')navigate('Home')
 else if(m){e.stopImmediatePropagation();modal(['Settings','Load Game'].includes(m)?'Pause':'')}
 })

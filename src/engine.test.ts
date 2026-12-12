@@ -1,7 +1,7 @@
 import {describe,it,expect} from 'vitest'
-import {type Game,now,standard,police,free} from './model'
+import {type Game,standard,police,free} from './model'
 import {create,invalid,setup,buy,levels,autoRoster} from './career'
-import {begin,eta,dispatch,patrol,request,finish,tick,extend,move,nextShift,debrief} from './engine'
+import {begin,sandboxAdd,sandboxRemove,eta,dispatch,patrol,request,finish,tick,extend,move,nextShift,debrief} from './engine'
 import {report,missing,status,templates} from './incidents'
 import {places,projects,route,zones,point} from './geography'
 import {restore} from './save'
@@ -138,4 +138,15 @@ expect(g.roster.some(t=>t.type==='Roads')).toBe(true)
 it('supports a manual-only sandbox with no scheduled end',()=>{
 const g=create('Sandbox',{...standard,frequency:0});g.length=0;begin(g);pass(g,90000);expect(g.incidents.length).toBe(0);expect(g.phase).toBe('Live')
 })
+})
+it('can add and remove available units mid-shift in sandbox only',()=>{
+const g=create('Sandbox');begin(g);const count=g.units.length
+sandboxAdd(g,'Dog');expect(g.units.length).toBe(count+1)
+const u=g.units.at(-1)!;dispatch(g,u,report(g,'Lost property'));sandboxRemove(g,u)
+expect(g.units.length).toBe(count+1);move(g,u);sandboxRemove(g,u)
+expect(g.units.length).toBe(count);expect(restore(g)).toEqual(g)
+})
+it('rejects broken unit paths on import',()=>{
+const g=game();dispatch(g,g.units[0],report(g,'Lost property'));g.units[0].path=[]
+expect(()=>restore(g)).toThrow()
 })

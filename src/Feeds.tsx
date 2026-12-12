@@ -1,11 +1,10 @@
 import {useState,type ReactNode} from 'react'
-import {AlertTriangle,ChevronDown,ChevronUp,Filter,Users,MapPin,Radio,Plane,X,LocateFixed,Search,Plus} from 'lucide-react'
-import {type Game,type Incident,type Unit,type Kind,now,clock,span,ref,types,categories,free,isPolice,locked} from './model'
+import {AlertTriangle,ChevronDown,ChevronUp,Filter,Users} from 'lucide-react'
+import {type Game,type Incident,type Unit,now,clock,ref,types,categories,free} from './model'
 import {where,places,floorName} from './geography'
 import {assigned,status,report,templates} from './incidents'
 import {Badge} from './Map'
 import {Select,Panel,Toggle} from './ui'
-import {eta} from './engine'
 import {change,modal} from './store'
 export function Fold({name,open,set,icon,children,extra}:{name:string,open:boolean,set:(v:boolean)=>void,icon:ReactNode,children:ReactNode,extra?:ReactNode}){
 return <section className="float fold"><div className="foldtop"><button onClick={()=>set(!open)}>{icon}{name}{open?<ChevronUp/>:<ChevronDown/>}</button>{extra}</div>{open&&children}</section>

@@ -59,7 +59,7 @@ if(screen!=='Session')return
 if(lastGame!==g){lastGame=g;index=g.radio.length}
 if(!modal&&g.phase==='Live'&&g.speed&&!document.hidden){tick(g,delta);refresh()}
 if(index!==g.radio.length){announce(g,index);index=g.radio.length;important=true}
-if(Date.now()-lastSave>(important?900:15000)&&!modal)persist()
+if(Date.now()-lastSave>(important?900:15000)&&(!modal||important))persist()
 },75)
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state().screen==='Session')persist()})
 window.addEventListener('pagehide',()=>{if(state().screen==='Session')persist()})

@@ -1,5 +1,5 @@
 import {type ReactNode,useState,useEffect} from 'react'
-import {ArrowLeft,X,ChevronRight,Check} from 'lucide-react'
+import {X,ChevronRight} from 'lucide-react'
 import {useGame,modal,navigate,prefs,settings} from './store'
 import {type Config,presets,services,standard} from './model'
 import {defaults} from './save'

@@ -22,11 +22,12 @@ function clear(){sel([]);inspect(0);mode('');draw([]);M(false)}
 function focus(pos:Point){set({pos:{...pos},z:Math.max(1.55,cam.z)})}
 function pickUnit(u:Unit,shift:boolean){
 sel(shift||multi?ids.includes(u.id)?ids.filter(id=>id!==u.id):[...ids,u.id]:[u.id])
-if(!incident||incident.done)inspect(0)
+if(!incident||incident.done||!shift&&!multi&&selected.length===0&&u.task===incident.id)inspect(0)
 mode('');draw([])
 }
 function select(i:Incident){inspect(i.id);focus(i.pos);mode('');draw([]);if(window.innerWidth<950){I(false);R(false)}}
 function locate(e:Game['radio'][number]){
+if(e.shift!==undefined&&e.shift!==g.history.length){notify('Archived message from a previous shift.');return}
 modal();const u=g.units.find(a=>a.id===e.uid)
 if(e.task&&g.incidents[e.task-1]?.timeline.includes(e))select(g.incidents[e.task-1])
 else if(e.task&&g.incidents[e.task-1]?.timeline.some(x=>x.time===e.time&&x.text===e.text))select(g.incidents[e.task-1])
@@ -49,7 +50,7 @@ function togglePatrol(){if(!unit)return notify('Select a police unit first.');mo
 function complete(){g.phase='Handover';g.speed=0;modal();change();persist()}
 useEffect(()=>{
 function key(e:KeyboardEvent){
-if(m||e.ctrlKey||e.metaKey||e.altKey||e.repeat||(e.target as HTMLElement).matches('input,select,textarea,[contenteditable=true]'))return
+if(state().modal||m||e.ctrlKey||e.metaKey||e.altKey||e.repeat||(e.target as HTMLElement).matches('input,select,textarea,[contenteditable=true]'))return
 switch(e.key.toLowerCase()){
 case ' ':e.preventDefault();pace(g.speed?0:speed.current);break
 case '1':case '2':case '3':case '4':pace([1,2,5,10][+e.key-1]);break
@@ -66,7 +67,7 @@ window.addEventListener('keydown',key);return ()=>window.removeEventListener('ke
 })
 const pick=(u:Unit,shift:boolean)=>{pickUnit(u,shift);focus(u.pos);if(window.innerWidth<950)R(false)}
 const quick=incident&&local.filter(free).sort((a,b)=>Number(b.type===incident.preferred)-Number(a.type===incident.preferred)||distance(a.pos,incident.pos)-distance(b.pos,incident.pos))[0]
-const showTutorial=g.mode==='Tutorial'&&p.tutorial
+const showTutorial=g.mode==='Tutorial'&&p.tutorial&&g.step<8
 const config=g.config
 return <div className="live">
 <div className="hud">
@@ -81,7 +82,7 @@ return <div className="live">
 <div className="leftstack"><Roster g={g} open={roster} set={R} selected={ids} pick={pick}/></div>
 <div className="rightstack"><List {...{g,active,open:list,set:I,select,task}}/>
 <Fold name="Airport operations" icon={<Plane/>} open={ops} set={O}><Messages events={g.ops.slice(-5).reverse()} locate={locate}/></Fold></div>
-{!g.speed&&<span className="paused">Ⅱ &nbsp; PAUSED</span>}
+{!g.speed&&<span className="paused"><Pause size={12}/> PAUSED</span>}
 {showTutorial&&<Tutor {...{g,cam,selected,complete}}/>}
 {(incident||unit)&&<section className="context float" key={incident?.id?'i'+incident.id:'u'+unit.id}>
 <div className="between contexttop"><strong>{incident?<><span className={'grade grade'+incident.grade}>G{incident.grade}</span> {ref(incident.id)} · {incident.title}</>:<><Badge u={unit}/> {selected.map(u=>u.name).join(', ')}</>}</strong><div><button className="icon" title="Focus (F)" onClick={()=>focus(incident?.pos||unit.pos)}><LocateFixed/></button><button className="icon" title="Clear selection" onClick={clear}><X/></button></div></div>
@@ -101,7 +102,7 @@ return <div className="live">
 {order==='Move'&&<p>Click a destination on the map.</p>}
 {order==='Patrol'&&<div className="row patrol"><Select label="Patrol area" value={zone} set={Z} items={[...Object.keys(zones),...Object.keys(g.routes)]}/><button className="primary" onClick={()=>act(u=>patrol(g,u,zones[zone]||g.routes[zone],zone))}>Assign patrol</button><button onClick={()=>mode('Draw')}>Draw route</button></div>}
 {order==='Draw'&&<><p>Click at least two waypoints · {draft.length} marked</p><div className="row"><button disabled={!draft.length} onClick={()=>draw(draft.slice(0,-1))}><Undo2/> Undo</button><button disabled={draft.length<2} onClick={()=>{const name=prompt('Route name')?.trim();if(name){if(Object.hasOwn(zones,name)||Object.hasOwn(g.routes,name))return notify('Name already in use.');g.routes={...g.routes,[name]:draft};change('Route saved.')}}}>Save route</button><button className="primary" disabled={draft.length<2} onClick={()=>act(u=>patrol(g,u,draft))}>Assign route</button></div></>}
-{unit.history.length>0&&<details><summary>Attendance history · {unit.history.length}</summary>{unit.history.map(id=><button key={id} onClick={()=>select(g.incidents[id-1])}>{ref(id)}</button>)}</details>}
+{unit.history.length>0&&<details><summary>Attendance history · {unit.history.length}</summary>{unit.history.slice(-50).map(id=><button key={id} onClick={()=>select(g.incidents[id-1])}>{ref(id)}</button>)}</details>}
 </>}
 </section>}
 <div className="bottomradio float"><div className="between"><button onClick={()=>L(!radio)}><Radio/> Radio feed {radio?<ChevronDown/>:<ChevronUp/>}</button><button title="Full radio log (L)" onClick={()=>modal('Radio')}>Full log <ArrowRight/></button></div>{radio&&<Messages events={g.radio.slice(-3).reverse()} locate={locate}/>}</div>
@@ -143,12 +144,14 @@ return <>
 function Tutor({g,cam,selected,complete}:{g:Game,cam:typeof overview,selected:Unit[],complete:()=>void}){
 const i=g.incidents[0],j=g.incidents[1]
 const steps=['Drag or zoom the map, then press H for overview.','Select a blue police marker or open Resources (R).','Click Lost property, then Dispatch. Press 3 to run at 5× until resolved.','Select a free unit, choose Move and click a destination.','Open Patrol (P), select an area and assign patrol.','Send police to Passenger dispute. Resume the clock and wait for the update.','Select the call, request Security and resume until resolved.','Complete the shift and review your results.']
-const ready=[cam!==overview,selected.length>0,i.done>0,g.units.some(u=>u.status==='Moving'),g.units.some(u=>u.patrol.length),j&&!j.develop,j?.done, true]
+const explored=useRef(false)
+if(cam!==overview)explored.current=true
+const ready=[explored.current,selected.length>0,i.done>0,g.radio.some(e=>e.group==='Order'&&e.text.includes('Proceed to')),g.radio.some(e=>e.text.startsWith('Patrolling ')),j&&!j.develop,j?.done, true]
 const step=g.step
 function next(){
 if(step===4&&!j){const x=report(g,'Passenger dispute','T2 forecourt',2,true);x.develop='Security'}
 if(step===7)return complete()
 g.step++;change()
 }
-return <section className="float tutorial"><div className="between"><b>Tutorial · {step+1}/8</b><button className="icon" title="Dismiss tutorial" onClick={()=>prefs({tutorial:false})}><X/></button></div><p>{steps[step]}</p><div className="row"><button disabled={!ready[step]} className="primary" onClick={next}>{step===7?'Finish':'Next'}</button>{step<7&&<button onClick={next}>Skip step</button>}<button onClick={leave}>Exit tutorial</button></div></section>
+return <section className="float tutorial"><div className="between"><b>Tutorial · {step+1}/8</b><button className="icon" title="Dismiss tutorial" onClick={()=>{g.step=8;change()}}><X/></button></div><p>{steps[step]}</p><div className="row"><button disabled={!ready[step]} className="primary" onClick={next}>{step===7?'Finish':'Next'}</button>{step<7&&<button onClick={next}>Skip step</button>}<button onClick={leave}>Exit tutorial</button></div></section>
 }

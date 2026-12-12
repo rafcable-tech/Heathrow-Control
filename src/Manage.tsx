@@ -12,15 +12,15 @@ return <div className="summary">{items.map(([k,v])=><div key={k}><small>{k}</sma
 }
 export function Briefing({g}:{g:Game}){
 const sandbox=g.mode==='Sandbox',first=sandbox?'Configuration':'Briefing'
-const [tab,setTab]=useState(first),[min]=useState(g.history.length?g.history.at(-1)!.date*86400+([0,1,2].indexOf(shifts.indexOf(g.history.at(-1)!.shift))*8+14)*3600:0)
-const [earliest]=useState(Math.max(min,g.date*86400+g.start)),[extra,spare]=useState(2)
+const [tab,setTab]=useState(first)
+const earliest=g.earliest??21600,extra=g.extra??2
 function launch(quick:boolean){
-if(sandbox&&tab===first)setup(g,extra)
+if(sandbox&&!g.officers.length)setup(g,extra)
 if(quick)autoRoster(g)
 const err=begin(g);if(err){notify(err);setTab('Deployment')}else persist()
 refresh()
 }
-function select(t:string){if(sandbox&&tab===first&&t!==first&&(g.officers.length!==crew+extra||g.roster.some(r=>g.roster.filter(x=>x.type===r.type).length>g.capacity[types.indexOf(r.type)])||!g.roster.length))setup(g,extra)
+function select(t:string){
 setTab(t);change()}
 const crew=g.capacity.reduce((n,x,j)=>n+minimum(police[j])*x,0)
 return <div className="management"><div className="desk"><header><button className="icon" onClick={leave} title="Save and return to main menu"><ArrowLeft/></button><img src="/crest.svg"/><h2>{sandbox?'New Sandbox':'Career'} <span>/ {g.shift} shift</span></h2><button onClick={()=>persist('Game saved.')}><Save/> Save</button></header>
@@ -37,7 +37,7 @@ return <div className="management"><div className="desk"><header><button classNa
 </>}
 {tab===first&&sandbox&&<>
 <h3>Police resources</h3><div className="grid">
-{[...police,'Spare officers'].map((k,j)=><label className="field" key={k}>{k}<input type="number" min={0} max={50} value={j===7?extra:g.capacity[j]} onChange={e=>{const v=Math.min(50,Math.max(0,Math.floor(+e.target.value)));if(j===7)spare(v);else g.capacity[j]=v;setup(g,j===7?v:extra);change()}}/></label>)}</div>
+{[...police,'Spare officers'].map((k,j)=><label className="field" key={k}>{k}<input type="number" min={0} max={50} value={j===7?extra:g.capacity[j]} onChange={e=>{const v=Math.min(50,Math.max(0,Math.floor(+e.target.value)));if(j===7)g.extra=v;else g.capacity[j]=v;setup(g,j===7?v:extra);change()}}/></label>)}</div>
 <p>{crew+extra} officers · Changing numbers regenerates the sandbox roster.</p>
 <h3>Conditions</h3><div className="grid">
 <label className="field">Start time<input type="time" value={clock(g.start)} onChange={e=>{if(e.target.value){g.start=e.target.valueAsNumber/1000;change()}}}/></label>
@@ -74,7 +74,7 @@ const [query,set]=useState('')
 return <><input type="search" placeholder="Search name, rank, qualification, callsign or service record" value={query} onChange={e=>set(e.target.value)}/>
 {g.officers.map(o=>{const name=g.roster.find(t=>t.crew.includes(o.id))?.name||'Unassigned'
 if(!JSON.stringify([o,name]).toLowerCase().includes(query.toLowerCase()))return null
-return <details key={o.id}><summary>{o.name} · {o.rank} · {name}</summary><p>#{o.id} · {o.quals.join(' · ')} · {o.kit}</p><p>Crew · {g.roster.find(t=>t.crew.includes(o.id))?.crew.map(id=>g.officers[id-1].name).join(', ')||'Unassigned'}</p><Summary items={[[ 'Attended',o.attended],['Resolved',o.success],['Arrests',o.arrests],['Commendations',o.commendations]]}/>{o.record.slice(-50).reverse().map((r,j)=><p key={j}>{r}</p>)}</details>})}</>
+return <details key={o.id}><summary>{o.name} · {o.rank} · {name}</summary><p>#{o.id} · {o.quals.join(' · ')} · {o.kit}</p><p>Crew · {g.roster.find(t=>t.crew.includes(o.id))?.crew.map(id=>g.officers[id-1].name).join(', ')||'Unassigned'}</p><Summary items={[[ 'Attended',o.attended],['Resolved',o.success],['Arrests',o.arrests],['Commendations',o.commendations]]}/>{o.record.slice().reverse().map((r,j)=><p key={j}>{r}</p>)}</details>})}</>
 }
 function Awards({g}:{g:Game}){return <><h3>Achievements</h3><div className="row">{g.awards.length?g.awards.map(a=><b key={a}><Trophy/> {a}</b>):'Complete a shift to earn your first award.'}</div></>}
 export function History({g}:{g:Game}){return <><Summary items={[[ 'Shifts',g.history.length],['Resolved',g.history.reduce((a,r)=>a+r.resolved,0)],['Experience',g.xp],['Officers',g.officers.length]]}/><Awards g={g}/><h3>Previous shifts</h3>{g.history.length===0&&<p>Results will appear after handover.</p>}{g.history.slice().reverse().map((r,j)=><details key={j}><summary>{dateText(r.date)} · {r.shift} · {r.score}%</summary><Results r={r}/></details>)}</>}

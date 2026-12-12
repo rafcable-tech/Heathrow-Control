@@ -37,3 +37,10 @@ This is the handover file. Read the latest entry first. Use Node 22.12+ or 24, r
 
 - Playwright passed 3 Chromium scenarios. They cover creating and editing a career, movement, patrols, routine resolution, requesting support for a developing incident, an arrest, manual save and reload, debrief, funding, expansion, another shift, sandbox generation, floor selection, layers, logs, speech fallback, settings and JSON slot operations.
 - The career scenario ends via manual handover. Next verify a timed shift, order controls on smaller displays, the full tutorial, right-click reassignment, and loading a moving unit. Inspect live selection layout and persistence around shift boundaries. Final build and instructions remain outstanding.
+
+## 2026-12-12 · Shift boundaries, routing and tutorial
+
+- The timed browser test now runs from 06:00 to 14:00, extends one hour and advances to the night shift. The guided browser test covers all eight steps, direct map orders, restoring a responding unit after reload, and custom patrol waypoints.
+- Fixed the tutorial navigation check, duplicate sandbox roster generation, shift availability after loading, radio event association with past shifts, time remaining during floor transfers, and a Quick Deploy bug where new specialists could be allocated as unqualified partners. Added event log entries for resolution, assistance and processing.
+- All 23 logic tests pass. Fixed an invalid font subset import and installed the simulated test clock before app initialisation. The new browser scenarios passed independently. A full integrated rerun remains due after final changes.
+- Next strengthen imported save validation, check crowded interfaces, finish documentation, production build and clean deployment checks.

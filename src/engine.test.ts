@@ -120,3 +120,22 @@ const g=game();expect(()=>restore({})).toThrow();expect(()=>restore({...g,versio
 expect(restore({...g,version:0}).version).toBe(1);g.units[1].task=500;expect(()=>restore(g)).toThrow()
 })
 })
+describe('special cases',()=>{
+it('saves in the middle of a floor transfer with a consistent ETA',()=>{
+const g=game(),u=g.units[0]
+move(g,u,places['T2 · Retail arcade'])
+const remaining=eta(g,u)
+while(!u.crossing&&g.elapsed<remaining)pass(g,1)
+expect(u.crossing).toBe(true)
+expect(eta(g,u)).toBe(remaining-g.elapsed)
+const b=restore(g);pass(b,remaining-g.elapsed);expect(b.units[0].pos).toEqual(places['T2 · Retail arcade'])
+})
+it('preserves new qualified leads when scheduling crews',()=>{
+const g=create('Career');g.level=4;g.funds=50000
+buy(g,4);buy(g,4,true);autoRoster(g)
+expect(g.roster.some(t=>t.type==='Roads')).toBe(true)
+})
+it('supports a manual-only sandbox with no scheduled end',()=>{
+const g=create('Sandbox',{...standard,frequency:0});g.length=0;begin(g);pass(g,90000);expect(g.incidents.length).toBe(0);expect(g.phase).toBe('Live')
+})
+})

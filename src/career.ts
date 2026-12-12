@@ -28,10 +28,11 @@ return {type,name:prefix+' '+n,crew:[],zone:''}
 }
 export function autoRoster(g:Game){
 g.roster=[]
-const pool=[...g.officers]
+const specialist=(o:Game['officers'][number])=>Number(o.quals.some(q=>q!=='General response'&&q!=='First aid'))
+const pool=[...g.officers].sort((a,b)=>specialist(b)-specialist(a))
 for(const i of [0,2,3,4,5,6,1]){
 for(let j=0;j<g.capacity[i];j++){
-const lead=pool.find(o=>o.quals.includes(roles[i])&&(i!==1||o.quals.length<=2))
+const lead=i===1?pool.at(-1):pool.find(o=>o.quals.includes(roles[i]))
 if(!lead||pool.length<minimum(police[i]))break
 const t=team(g,i)
 pool.splice(pool.indexOf(lead),1);t.crew.push(lead.id)

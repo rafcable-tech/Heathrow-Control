@@ -2,7 +2,7 @@ import {type Game,type Unit,type Kind,type Incident,type Report,types,isPolice,s
 import {type Point,projects,where,distance,route,zones,point} from './geography'
 import {invalid,levels,award,shifts} from './career'
 import {airport,assigned,demand,interval,log,missing,report} from './incidents'
-const base=projects['Control base']
+
 function make(g:Game,type:Kind,name:string,pos:Point,external=false):Unit{
 return {id:++g.serial,type,name,crew:[],zone:'',pos:pointCopy(pos),task:0,patrol:[],index:0,crossing:false,path:[],wait:0,total:0,history:[],status:'Available',busy:0,external}
 }
@@ -64,7 +64,7 @@ export function request(g:Game,i:Incident,k:Kind){
 if(i.done)return 'Incident closed.'
 const local=g.units.filter(u=>u.type===k&&free(u)&&!u.external).sort((a,b)=>distance(a.pos,i.pos)-distance(b.pos,i.pos))[0]
 if(local){const e=dispatch(g,local,i);if(!e)g.requests++;return e}
-if(g.units.filter(u=>u.external&&u.task).length>=g.config.external)return 'No external assistance available. Try a local resource or wait for release.'
+if(g.units.filter(u=>u.external&&u.status!=='Unavailable').length>=g.config.external)return 'No external assistance available. Try a local resource or wait for release.'
 const u=make(g,k,k+' A'+(g.serial+1),point(1450,320))
 const error=dispatch(g,u,i)
 if(error)return error
@@ -97,18 +97,18 @@ for(const id of u.crew){const o=g.officers[id-1];o.attended++;o.record.push(date
 }
 log(g,u.name,'On scene at '+i.location+'.',isPolice(u.type)?'Incident':'Support',i,u.id)
 }else if(u.status==='Transporting'){
-u.status='Processing';u.wait=u.type==='Transport'?300:480
+u.status='Processing';u.wait=u.type==='Transport'?300:480;u.total=u.wait
 log(g,u.name,'At processing centre.','Routine',g.incidents[u.history.at(-1)!-1],u.id)
 }else available(g,u)
 }
 function advanceUnit(g:Game,u:Unit){
 if(!free(u)&&u.status!=='Unavailable')u.busy++
 if(u.status==='Patrolling')g.patrolTime++
-if(u.wait>0){u.wait--;if(u.status==='Processing'&&!u.wait)available(g,u,g.incidents[u.history.at(-1)!-1]);return}
+if(u.wait>0&&(!u.crossing||u.wait>1)){u.wait--;if(u.status==='Processing'&&!u.wait){const i=g.incidents[u.history.at(-1)!-1];log(g,u.name,'Processing complete.','Routine',i,u.id);available(g,u,i)};return}
 const b=u.path[0];if(!b)return
 const a=u.pos
-if(a.s!==b.s){if(!u.crossing){u.wait=33;u.crossing=true;return}
-u.crossing=false}
+if(a.s!==b.s){if(!u.crossing){u.wait=34;u.crossing=true;return}
+u.crossing=false;u.wait=0}
 const d=travelTime(g,u,a,b)
 if(d<=1||a.s!==b.s){u.pos=pointCopy(u.path.shift()!);if(!u.path.length)arrived(g,u)}
 else {a.x+=(b.x-a.x)/d;a.y+=(b.y-a.y)/d}
@@ -146,9 +146,11 @@ if(i.develop&&now(g)-i.arrived>=45){
 i.needs.push(i.develop);log(g,scene[0]?.name||'Control',i.develop+' required at '+i.location+'.','Urgent',i);i.develop=''
 }
 if(missing(g,i).length){
+if(scene.length&&scene.every(u=>u.status==='On scene'))log(g,'Control','Awaiting '+missing(g,i).join(', ')+'.','Incident',i)
 for(const u of scene)u.status='Awaiting assistance'
 return
 }
+if(!i.progress||scene.some(u=>u.status==='Awaiting assistance'))log(g,'Control','Resources in place. Resolution in progress.','Incident',i)
 for(const u of scene)u.status='On scene'
 i.progress+=1+(scene.some(u=>u.type===i.preferred)?.32:0)+(scene.length>i.needs.length?.08:0)
 if(i.progress>=i.duration&&!i.develop)resolve(g,i,scene)
@@ -161,9 +163,9 @@ g.fraction-=1;g.elapsed++
 if(now(g)>=g.activity)airport(g)
 if(g.config.frequency&&g.elapsed>=g.next&&g.mode!=='Tutorial'){
 if(g.incidents.filter(i=>!i.done).length<30){
-const intro=g.mode==='Career'&&!g.history.length&&g.config.frequency===1
+const intro=g.mode==='Career'&&!g.history.length&&g.config.frequency===1&&g.config.complexity===.25&&g.config.major===.05
 if(intro&&!g.incidents.length)report(g,'Lost property','Rail interchange',4,false)
-else if(intro&&g.incidents.length===1){const i=report(g,'Passenger dispute','T2 forecourt',3,true);i.develop='Security'}
+else if(intro&&g.incidents.length===1){const i=report(g,'Passenger dispute','T2 forecourt',3,true);i.develop=g.config.external||g.config.services.includes('Security')?'Security':'Police'}
 else if(intro&&g.incidents.length===2)report(g,'Shoplifting','T5 · Retail arcade',3,false)
 else report(g)
 }
@@ -206,7 +208,8 @@ g.phase='Review';g.speed=0
 }
 export function nextShift(g:Game){
 if(g.phase!=='Review')return
-let end=Math.max(g.start+g.elapsed,g.start+28800)
+if(g.mode==='Sandbox'){g.date+=Math.max(1,Math.ceil(g.elapsed/86400));g.elapsed=0;g.phase='Briefing';g.disruption='';return}
+const end=Math.max(g.start+g.elapsed,g.start+28800)
 const slot=Math.ceil((end-21600)/28800)
-g.date+=Math.floor(slot/3);g.shift=shifts[slot%3];g.start=21600+slot%3*28800;g.elapsed=0;g.length=28800;g.phase='Briefing'
+g.date+=Math.floor(slot/3);g.shift=shifts[slot%3];g.start=21600+slot%3*28800;g.elapsed=0;g.earliest=g.date*86400+g.start;g.length=28800;g.phase='Briefing';g.disruption=''
 }

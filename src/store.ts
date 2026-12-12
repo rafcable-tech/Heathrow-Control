@@ -1,7 +1,7 @@
 import {create as store} from 'zustand'
 import {type Game,type Config,standard} from './model'
 import {save,preferences,type Pref} from './save'
-import {create} from './career'
+import {create,setup} from './career'
 import {tick} from './engine'
 export type Screen='Home'|'Settings'|'Load Game'|'Statistics'|'About'|'Session'
 type State={screen:Screen,g:Game,p:Pref,notice:string,modal:string,revision:number}
@@ -29,7 +29,7 @@ refresh();important=true;if(message)notify(message)
 export function enter(g:Game){patch({screen:'Session',g,modal:'',notice:''});refresh();persist()}
 export function start(mode:Game['mode']){
 const g=create(mode,mode==='Tutorial'?standard:state().p.config)
-if(mode==='Sandbox'){g.shift='Custom';g.capacity=[3,2,1,1,1,1,1]}
+if(mode==='Sandbox'){g.shift='Custom';g.capacity=[3,2,1,1,1,1,1];setup(g,2)}
 enter(g)
 }
 export async function leave(){await persist();navigate('Home');window.speechSynthesis?.cancel()}

@@ -44,7 +44,7 @@ const busy=['Busy','Very busy'].includes(demand(g))
 return pick(g,templates.filter(t=>t.c!==6).flatMap(t=>Array(t.c===linked?6:busy?t.weight:1).fill(t) as typeof templates))
 }
 export function log(g:Game,from:string,text:string,group='Routine',i?:Incident,uid=0){
-const e={time:now(g),from,text,group,task:i?.id||0,uid}
+const e={shift:g.history.length,time:now(g),from,text,group,task:i?.id||0,uid}
 if(group==='Airport')g.ops.push(e);else g.radio.push(e)
 i?.timeline.push(e)
 if(group==='Urgent'&&g.config.autoHelp)g.speed=0
@@ -54,6 +54,12 @@ const t=templates.find(t=>t.title===title)??randomTemplate(g)
 const loc=location||pick(g,t.locations)
 const extra=develop??(t.c!==6&&rand(g)<g.config.complexity/(1-g.config.major))
 const i:Incident={id:g.incidents.length+1,title:t.title,category:t.category,description:t.details+'. '+pick(g,['The caller is waiting for an update.','Airport staff are standing by.','A witness is available to assist.']),location:loc,pos:position||places[loc],grade:grade||t.grade,preferred:t.preferred,needs:[...t.needs],opened:now(g),arrived:null,done:0,duration:Math.ceil((t.duration+rand(g)*245)*g.config.duration),progress:0,escalate:rand(g)<g.config.escalation?now(g)+g.config.targets[(grade||t.grade)-1]*60:0,develop:extra?pick(g,t.support):'',arrest:t.arrest&&(t.title==='Shoplifting'||rand(g)<.42),outcome:pick(g,t.outcomes),attended:[],timeline:[],excess:0}
+if(!g.config.external&&g.mode!=='Sandbox'){
+const provided=(k:string)=>k==='Police'||g.units.some(u=>u.type===k)
+i.needs=i.needs.map(k=>provided(k)?k:'Police')
+if(i.develop&&!provided(i.develop))i.develop='Police'
+}
+if(i.develop&&i.needs.includes(i.develop))i.develop='Mutual aid'
 g.incidents.push(i)
 log(g,'Control',ref(i.id)+' · '+t.title+' at '+loc,'Incident',i)
 if(t.c===6&&g.config.autoMajor)g.speed=0

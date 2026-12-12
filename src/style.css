@@ -99,3 +99,4 @@ input[type=search],progress{width:100%}
 @media(max-aspect-ratio:6/5){.home{--size:min(10vh,10vw);background-position:58% center}.menu nav{width:100%}.homefoot span:last-child{display:none}}
 @media(max-width:700px){.home{--left:7vw;--size:min(19vw,9.4vh);background-position:62% center}.topright{font-size:10px;top:2vh}.topright .sys,.topright>svg,.topright i:first-of-type{display:none}.menu{padding-top:10vh}.menu button{background-color:#0b192c}.menu nav{gap:5px}.intro p{max-width:90%}.content,.body,header,footer{padding:12px}.desk header span,.desk header img{display:none}.management,.shade{padding:1vh 1vw}}
 @media(max-height:660px){.homefoot{display:none}.home{--size:min(10vh,7vw)}.menu{padding:16px 0;min-height:490px}.menu nav{gap:4px}.menu button{min-height:34px}.menu .sub{min-height:25px}}
+@media(min-aspect-ratio:3/2) and (max-aspect-ratio:16/9){.home{background-size:100% 100%}}

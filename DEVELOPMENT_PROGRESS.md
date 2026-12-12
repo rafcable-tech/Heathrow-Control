@@ -21,3 +21,9 @@ This is the handover file. Read the latest entry first. Use Node 22.12+ or 24, r
 - Current integration boundary is src/Live.tsx. Replace the temporary entry point with the HUD and wire AirportMap props, incident and unit controls, patrol drawing, radio and operations feeds, tutorial, sandbox incident creation and pause controls. No playable live screen yet.
 - Known risks include overlapping markers at scale, sandbox roster regeneration, stale UI on reload and short screens. Verify all controls after integration. Automated tests, README, Netlify build verification and final polish are outstanding.
 - Repository is rafcable-tech/Heathrow-Control, branch main. This checkpoint is development work, not a release.
+
+## 2026-12-12 · Live shift integration
+
+- Replaced the interim screen with the map-first HUD, multi-selection, contextual orders, patrol drawing and saved routes, resource and incident filters, radio search, airport feed, tutorial prompts, speed keys and pause menu. Connected scenario generation and service requests.
+- The simulation is mutated through engine commands. The store runs fixed steps and publishes UI revisions. Modal screens suspend time without overwriting the selected speed.
+- Pending verification includes visual overlap at common resolutions, dispatch to an interior, tutorial sequencing, edge cases, reloading and career progression. Next write Vitest and Playwright coverage and resolve findings before the release build.

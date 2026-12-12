@@ -27,3 +27,8 @@ This is the handover file. Read the latest entry first. Use Node 22.12+ or 24, r
 - Replaced the interim screen with the map-first HUD, multi-selection, contextual orders, patrol drawing and saved routes, resource and incident filters, radio search, airport feed, tutorial prompts, speed keys and pause menu. Connected scenario generation and service requests.
 - The simulation is mutated through engine commands. The store runs fixed steps and publishes UI revisions. Modal screens suspend time without overwriting the selected speed.
 - Pending verification includes visual overlap at common resolutions, dispatch to an interior, tutorial sequencing, edge cases, reloading and career progression. Next write Vitest and Playwright coverage and resolve findings before the release build.
+
+## 2026-12-12 · Engine verification
+
+- Added 20 Vitest tests for time, routing, assistance, resolution, custody, officer validation, progression, saves and stress conditions. All pass with npm test. Fixed an ETA discrepancy for zero-length path segments and supplied the correct area name in the patrol test.
+- Confirmed the initial live HUD in Chromium at 1440 × 900. Browser actions, refresh, JSON transfer, tutorial, responsive layouts, final build and documentation are next.

@@ -25,7 +25,7 @@ return ''
 export function travelTime(g:Game,u:Unit,a:Point,b:Point){
 if(a.s!==b.s)return 35
 const speed=u.type==='Foot'||a.s?1.8:4.1
-return Math.ceil(-1e-7+distance(a,b)/speed*(a.s?1:(g.disruption.includes('Road')?1.45:1)*(['Fog','Storm','Rain'].includes(g.config.weather)?1.25:1)))
+return Math.max(1,Math.ceil(-1e-7+distance(a,b)/speed*(a.s?1:(g.disruption.includes('Road')?1.45:1)*(['Fog','Storm','Rain'].includes(g.config.weather)?1.25:1))))
 }
 export function eta(g:Game,u:Unit){return u.wait-(u.crossing&&u.path.length?35:0)+u.path.reduce((v,b,j)=>v+travelTime(g,u,u.path[j-1]||u.pos,b),0)}
 function release(g:Game,u:Unit){
